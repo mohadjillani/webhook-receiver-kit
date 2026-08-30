@@ -1,7 +1,8 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: { index: 'src/index.ts' },
+  entry: { index: 'src/index.ts', express: 'src/express.ts' },
+  external: ['express'],
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,
