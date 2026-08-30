@@ -55,6 +55,16 @@
         "default": "./dist/express.cjs"
       }
     },
+    "./redis": {
+      "import": {
+        "types": "./dist/redis.d.ts",
+        "default": "./dist/redis.js"
+      },
+      "require": {
+        "types": "./dist/redis.d.cts",
+        "default": "./dist/redis.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -78,6 +88,7 @@
     "@vitest/coverage-v8": "^3.2.7",
     "eslint": "^9.39.5",
     "express": "^5.2.1",
+    "ioredis": "^6.0.0",
     "prettier": "^3.9.6",
     "supertest": "^7.2.2",
     "tsup": "^8.5.1",
@@ -86,10 +97,14 @@
     "vitest": "^3.2.7"
   },
   "peerDependencies": {
-    "express": "^5.0.0"
+    "express": "^5.0.0",
+    "ioredis": "^5.0.0 || ^6.0.0"
   },
   "peerDependenciesMeta": {
     "express": {
+      "optional": true
+    },
+    "ioredis": {
       "optional": true
     }
   }
