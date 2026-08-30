@@ -248,7 +248,7 @@ npm run example:worker &
 node dist/cli/replay.js --url http://localhost:3000/webhooks/stripe --secret whsec_example test/fixtures/stripe
 ```
 
-First run: three `200 accepted`, three `processed` lines from the worker. Second run: three `200 duplicate`, nothing from the worker. CI brings the compose stack up and checks exactly that.
+First run: three `200 accepted`, and one line per event from the worker — `processed` for the checkout and the refund, `skipped ... stale` for the payment that reached the worker after the refund of the same order (`ord_1001` ends `refunded` either way). Second run: three `200 duplicate`, nothing from the worker. CI brings the compose stack up and checks exactly that, including the final order statuses in Redis.
 
 ## Testing
 

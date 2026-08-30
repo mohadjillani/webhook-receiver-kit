@@ -23,7 +23,7 @@ node dist/cli/replay.js --url http://localhost:3000/webhooks/stripe \
   --secret whsec_example test/fixtures/stripe
 ```
 
-The replay prints one line per event (`200 accepted`), the worker prints `processed ... order ord_1001 -> paid`. Run the replay again and every line reads `200 duplicate`; the worker stays quiet.
+The replay prints one line per event (`200 accepted`) and the worker one outcome per event: `processed ... order ord_1002 -> paid`, `processed ... order ord_1001 -> refunded`, and `skipped ... stale` for `payment_intent.succeeded`, which is older than the refund of the same order and is replayed after it. Run the replay again and every line reads `200 duplicate`; the worker stays quiet.
 
 Point a real Stripe endpoint at it with `stripe listen --forward-to localhost:3000/webhooks/stripe` and the signing secret it prints.
 
