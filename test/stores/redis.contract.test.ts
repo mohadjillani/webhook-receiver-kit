@@ -31,12 +31,12 @@ if (!url) {
 
   afterAll(async () => {
     const sweeper = await connect();
-    let cursor = '0';
+    let position = '0';
     do {
-      const [next, keys] = await sweeper.scan(cursor, 'MATCH', `${prefix}*`, 'COUNT', 500);
-      cursor = next;
+      const [next, keys] = await sweeper.scan(position, 'MATCH', `${prefix}*`, 'COUNT', 500);
+      position = next;
       if (keys.length > 0) await sweeper.del(...keys);
-    } while (cursor !== '0');
+    } while (position !== '0');
     await Promise.all(connections.map((c) => c.quit()));
   });
 

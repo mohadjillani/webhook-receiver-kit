@@ -52,12 +52,12 @@ if (!url) {
     await worker.close();
     await queue.obliterate({ force: true });
     await queue.close();
-    let cursor = '0';
+    let position = '0';
     do {
-      const [next, keys] = await redis.scan(cursor, 'MATCH', `${keyPrefix}*`, 'COUNT', 500);
-      cursor = next;
+      const [next, keys] = await redis.scan(position, 'MATCH', `${keyPrefix}*`, 'COUNT', 500);
+      position = next;
       if (keys.length > 0) await redis.del(...keys);
-    } while (cursor !== '0');
+    } while (position !== '0');
     await redis.quit();
   });
 
