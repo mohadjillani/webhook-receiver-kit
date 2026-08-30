@@ -1,6 +1,6 @@
 {
   "name": "@mohadjillani/webhook-receiver-kit",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Consume third-party webhooks safely: timing-safe signature verification over raw bytes, replay-window enforcement, event deduplication, raw-event archiving, and acknowledge-before-process handoff. Stripe and generic HMAC providers, Express adapter, Redis and MongoDB stores.",
   "keywords": [
     "webhook",
