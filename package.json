@@ -88,7 +88,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "pretest": "npm run build"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -123,5 +124,9 @@
     "mongodb": {
       "optional": true
     }
+  },
+  "bin": {
+    "webhook-sign": "./dist/cli/sign.js",
+    "webhook-replay": "./dist/cli/replay.js"
   }
 }
