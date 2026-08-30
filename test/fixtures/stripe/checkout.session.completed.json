@@ -1,0 +1,23 @@
+{
+  "id": "evt_1PfxTestCheckoutSessionCompleted",
+  "object": "event",
+  "api_version": "2024-06-20",
+  "created": 1720000100,
+  "data": {
+    "object": {
+      "id": "cs_test_TestSession0001",
+      "object": "checkout.session",
+      "amount_total": 12000,
+      "currency": "eur",
+      "customer": "cus_TestCustomer0002",
+      "metadata": { "order_id": "ord_1002" },
+      "payment_intent": "pi_3PfxTest000000000002",
+      "payment_status": "paid",
+      "status": "complete"
+    }
+  },
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": { "id": "req_TestRequest0002", "idempotency_key": null },
+  "type": "checkout.session.completed"
+}
