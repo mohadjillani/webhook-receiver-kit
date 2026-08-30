@@ -63,19 +63,26 @@ The full report with the generation notes is in [`docs/attack-report.md`](docs/a
 
 ```ts
 import express from 'express';
+import { Queue } from 'bullmq';
 import { Redis } from 'ioredis';
 import { createReceiver, stripe } from '@mohadjillani/webhook-receiver-kit';
 import { webhookHandler } from '@mohadjillani/webhook-receiver-kit/express';
 import { RedisArchiveStore, RedisDedupeStore } from '@mohadjillani/webhook-receiver-kit/redis';
 
-const redis = new Redis(process.env.REDIS_URL);
+const redis = new Redis(process.env.REDIS_URL ?? 'redis://127.0.0.1:6379', {
+  maxRetriesPerRequest: null,
+});
+const queue = new Queue('stripe-events', { connection: redis });
 
 const receiver = createReceiver({
-  provider: stripe({ secrets: [process.env.STRIPE_WEBHOOK_SECRET] }),
+  provider: stripe({ secrets: [process.env.STRIPE_WEBHOOK_SECRET ?? ''] }),
   dedupe: new RedisDedupeStore(redis),
   archive: new RedisArchiveStore(redis),
-  enqueue: (event) => queue.add(event.type ?? 'event', { provider: event.provider, id: event.id }),
-  onOutcome: (outcome) => log.info({ outcome }, 'webhook'),
+  enqueue: async (event) => {
+    await queue.add(event.type ?? 'event', { provider: event.provider, id: event.id });
+  },
+  onOutcome: (outcome) =>
+    console.log(outcome.status, outcome.status === 'rejected' ? outcome.reason : outcome.event.id),
 });
 
 const app = express();
@@ -84,7 +91,7 @@ app.post('/webhooks/stripe', webhookHandler(receiver));
 app.listen(3000);
 ```
 
-`queue` is whatever you process with; the [example](examples/express-stripe) uses BullMQ and a worker that loads the archived bytes by id. Without a `dedupe` option the receiver uses an in-process store, which is correct for exactly one instance.
+The queue is whatever you process with — BullMQ here; the [example](examples/express-stripe) adds the worker that loads the archived bytes by id. Without a `dedupe` option the receiver uses an in-process store, which is correct for exactly one instance.
 
 ## How it works
 
