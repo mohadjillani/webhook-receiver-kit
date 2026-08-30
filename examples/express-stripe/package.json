@@ -1,0 +1,20 @@
+{
+  "name": "express-stripe-example",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Runnable example: Stripe webhook receiver on Express with Redis dedupe and archive, handing off to a BullMQ worker.",
+  "author": "Mohad Jillani <mohad.jillani@gmail.com>",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "receiver": "tsx src/server.ts",
+    "worker": "tsx src/worker.ts",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@mohadjillani/webhook-receiver-kit": "file:../..",
+    "bullmq": "^5.0.0",
+    "express": "^5.2.1",
+    "ioredis": "^5.4.0"
+  }
+}

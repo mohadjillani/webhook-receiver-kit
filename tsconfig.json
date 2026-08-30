@@ -14,7 +14,23 @@
     "verbatimModuleSyntax": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@mohadjillani/webhook-receiver-kit": ["src/index.ts"],
+      "@mohadjillani/webhook-receiver-kit/express": ["src/express.ts"],
+      "@mohadjillani/webhook-receiver-kit/redis": ["src/redis.ts"],
+      "@mohadjillani/webhook-receiver-kit/mongo": ["src/mongo.ts"]
+    }
   },
-  "include": ["src", "test", "scripts", "tsup.config.ts", "vitest.config.ts", "eslint.config.mjs"]
+  "include": [
+    "src",
+    "test",
+    "scripts",
+    "examples/*/src",
+    "examples/*/test",
+    "tsup.config.ts",
+    "vitest.config.ts",
+    "eslint.config.mjs"
+  ]
 }

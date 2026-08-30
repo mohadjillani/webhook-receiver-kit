@@ -1,0 +1,44 @@
+# Receiver + worker + Redis. From the repository root:
+#   docker compose -f examples/express-stripe/docker-compose.yml up --build
+# then, with the library built (npm run build):
+#   STRIPE_WEBHOOK_SECRET=whsec_example node dist/cli/replay.js \
+#     --url http://localhost:3000/webhooks/stripe --secret whsec_example test/fixtures/stripe
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  receiver:
+    build:
+      context: ../..
+      dockerfile: examples/express-stripe/Dockerfile
+    environment:
+      PORT: 3000
+      REDIS_URL: redis://redis:6379
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_example}
+      QUEUE_NAME: stripe-events
+    ports:
+      - '3000:3000'
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: examples/express-stripe/Dockerfile
+    command: ['node', 'examples/express-stripe/dist/worker.js']
+    environment:
+      REDIS_URL: redis://redis:6379
+      QUEUE_NAME: stripe-events
+    healthcheck:
+      disable: true
+    depends_on:
+      redis:
+        condition: service_healthy
