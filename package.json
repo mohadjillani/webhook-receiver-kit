@@ -65,6 +65,16 @@
         "default": "./dist/redis.cjs"
       }
     },
+    "./mongo": {
+      "import": {
+        "types": "./dist/mongo.d.ts",
+        "default": "./dist/mongo.js"
+      },
+      "require": {
+        "types": "./dist/mongo.d.cts",
+        "default": "./dist/mongo.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -89,6 +99,8 @@
     "eslint": "^9.39.5",
     "express": "^5.2.1",
     "ioredis": "^6.0.0",
+    "mongodb": "^7.6.0",
+    "mongodb-memory-server": "^11.2.0",
     "prettier": "^3.9.6",
     "supertest": "^7.2.2",
     "tsup": "^8.5.1",
@@ -98,13 +110,17 @@
   },
   "peerDependencies": {
     "express": "^5.0.0",
-    "ioredis": "^5.0.0 || ^6.0.0"
+    "ioredis": "^5.0.0 || ^6.0.0",
+    "mongodb": "^6.0.0 || ^7.0.0"
   },
   "peerDependenciesMeta": {
     "express": {
       "optional": true
     },
     "ioredis": {
+      "optional": true
+    },
+    "mongodb": {
       "optional": true
     }
   }
