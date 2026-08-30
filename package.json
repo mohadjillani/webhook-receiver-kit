@@ -91,7 +91,9 @@
     "format:check": "prettier --check .",
     "pretest": "npm run build",
     "example:receiver": "npm run receiver -w examples/express-stripe",
-    "example:worker": "npm run worker -w examples/express-stripe"
+    "example:worker": "npm run worker -w examples/express-stripe",
+    "attack:report": "tsx scripts/attack-report.ts",
+    "attack:check": "tsx scripts/attack-report.ts --check"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
