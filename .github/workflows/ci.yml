@@ -70,6 +70,8 @@ jobs:
   docker:
     name: example image + compose replay
     runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: examples/express-stripe/docker-compose.yml
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -78,7 +80,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: docker compose -f examples/express-stripe/docker-compose.yml up -d --build --wait
+      - run: docker compose up -d --build --wait
         env:
           STRIPE_WEBHOOK_SECRET: whsec_ci
       - name: replay fixtures against the stack
@@ -87,16 +89,27 @@ jobs:
           grep -q '3 sent: 3 accepted, 0 duplicate, 0 rejected, 0 failed' replay.log
           node dist/cli/replay.js --url http://localhost:3000/webhooks/stripe --secret whsec_ci test/fixtures/stripe | tee replay2.log
           grep -q '3 sent: 0 accepted, 3 duplicate, 0 rejected, 0 failed' replay2.log
-      - name: worker processed every event exactly once
+      - name: worker handled every event exactly once
         run: |
           sleep 3
-          docker compose -f examples/express-stripe/docker-compose.yml logs worker | tee worker.log
-          test "$(grep -c 'processed evt_' worker.log)" -eq 3
+          docker compose logs worker | tee worker.log
+          test "$(grep -cE '(processed|skipped) evt_' worker.log)" -eq 3
+          test "$(grep -c 'failed evt_' worker.log)" -eq 0
+          # ord_1001 got a refund and an older payment; the ordering guard leaves it refunded
+          # whichever job ran first, and ord_1002 only ever saw the checkout.
+          rcli() { docker compose exec -T redis redis-cli "$@"; }
+          test "$(rcli hget webhook:orders:ord_1001 status)" = "refunded"
+          test "$(rcli hget webhook:orders:ord_1002 status)" = "paid"
       - name: forged delivery is refused
         run: |
           status=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
             -H "Stripe-Signature: t=$(date +%s),v1=$(printf 'ab%.0s' $(seq 1 32))" \
             --data-binary @test/fixtures/stripe/payment_intent.succeeded.json http://localhost:3000/webhooks/stripe)
           test "$status" = "401"
+      - if: failure()
+        name: stack diagnostics
+        run: |
+          docker compose ps -a
+          docker compose logs
       - if: always()
-        run: docker compose -f examples/express-stripe/docker-compose.yml down -v
+        run: docker compose down -v
