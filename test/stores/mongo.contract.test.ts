@@ -7,7 +7,7 @@ import {
   type ArchiveDocument,
   type DedupeDocument,
   type VersionDocument,
-} from '../../src/stores/mongo.js';
+} from '../../src/mongo.js';
 import {
   describeArchiveContract,
   describeDedupeContract,

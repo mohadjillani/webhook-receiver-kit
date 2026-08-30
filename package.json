@@ -93,7 +93,8 @@
     "example:receiver": "npm run receiver -w examples/express-stripe",
     "example:worker": "npm run worker -w examples/express-stripe",
     "attack:report": "tsx scripts/attack-report.ts",
-    "attack:check": "tsx scripts/attack-report.ts --check"
+    "attack:check": "tsx scripts/attack-report.ts --check",
+    "check:exports": "node scripts/check-exports.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

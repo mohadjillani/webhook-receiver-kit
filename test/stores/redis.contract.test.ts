@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Redis } from 'ioredis';
 import { afterAll, describe, expect, it } from 'vitest';
-import { RedisArchiveStore, RedisDedupeStore, RedisVersionStore } from '../../src/stores/redis.js';
+import { RedisArchiveStore, RedisDedupeStore, RedisVersionStore } from '../../src/redis.js';
 import {
   describeArchiveContract,
   describeDedupeContract,
