@@ -80,9 +80,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: docker compose up -d --build --wait
+      # `--wait` refuses a service whose image healthcheck is disabled, and the worker
+      # has no health endpoint, so wait on redis + receiver and start the worker after.
+      - run: docker compose up -d --build --wait receiver
         env:
           STRIPE_WEBHOOK_SECRET: whsec_ci
+      - run: docker compose up -d worker
       - name: replay fixtures against the stack
         run: |
           node dist/cli/replay.js --url http://localhost:3000/webhooks/stripe --secret whsec_ci test/fixtures/stripe | tee replay.log
