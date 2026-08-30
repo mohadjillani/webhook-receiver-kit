@@ -90,14 +90,15 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "pretest": "npm run build",
-    "example:receiver": "npm run receiver -w examples/express-stripe",
-    "example:worker": "npm run worker -w examples/express-stripe",
+    "example:receiver": "tsx examples/express-stripe/src/server.ts",
+    "example:worker": "tsx examples/express-stripe/src/worker.ts",
     "attack:report": "tsx scripts/attack-report.ts",
     "attack:check": "tsx scripts/attack-report.ts --check",
     "check:exports": "node scripts/check-exports.mjs",
     "release": "npm run build && changeset publish",
     "changeset": "changeset",
-    "changeset:version": "changeset version"
+    "changeset:version": "changeset version",
+    "example:build": "tsc -p examples/express-stripe/tsconfig.build.json"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.1",
@@ -106,6 +107,7 @@
     "@types/node": "^22.20.1",
     "@types/supertest": "^6.0.3",
     "@vitest/coverage-v8": "^3.2.7",
+    "bullmq": "^5.81.4",
     "eslint": "^9.39.5",
     "express": "^5.2.1",
     "ioredis": "^5.11.1",
@@ -137,8 +139,5 @@
   "bin": {
     "webhook-sign": "./dist/cli/sign.js",
     "webhook-replay": "./dist/cli/replay.js"
-  },
-  "workspaces": [
-    "examples/express-stripe"
-  ]
+  }
 }

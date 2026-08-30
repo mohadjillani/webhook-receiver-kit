@@ -15,7 +15,7 @@ The queue carries only `{ provider, id }`; the worker loads the archived bytes a
 ## Run it locally
 
 ```sh
-npm ci && npm run build                      # from the repository root
+npm ci && npm run build                      # from the repository root (installs the example deps too)
 export REDIS_URL=redis://127.0.0.1:6379 STRIPE_WEBHOOK_SECRET=whsec_example
 npm run example:receiver                     # terminal 1
 npm run example:worker                       # terminal 2

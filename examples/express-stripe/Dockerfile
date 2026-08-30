@@ -3,17 +3,19 @@
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-COPY examples/express-stripe/package.json examples/express-stripe/
+# mongodb-memory-server would download a mongod binary during install.
+ENV MONGOMS_DISABLE_POSTINSTALL=1
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm run build && npm run build -w examples/express-stripe
+RUN npm run build && npm run example:build
 
 FROM node:22-alpine
 ENV NODE_ENV=production
 WORKDIR /app
-COPY --from=build /app/package.json /app/package-lock.json ./
-COPY --from=build /app/examples/express-stripe/package.json examples/express-stripe/
-RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+COPY --from=build /app/package.json ./
+# The library has no runtime dependencies; the example needs these three.
+RUN npm install --no-save --no-audit --no-fund express@^5.2.1 ioredis@^5.4.0 bullmq@^5.0.0 \
+  && npm cache clean --force
 COPY --from=build /app/dist dist
 COPY --from=build /app/examples/express-stripe/dist examples/express-stripe/dist
 USER node
