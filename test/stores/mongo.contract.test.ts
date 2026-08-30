@@ -3,13 +3,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   MongoArchiveStore,
   MongoDedupeStore,
+  MongoVersionStore,
   type ArchiveDocument,
   type DedupeDocument,
+  type VersionDocument,
 } from '../../src/stores/mongo.js';
 import {
   describeArchiveContract,
   describeDedupeContract,
   describeDuplicateRace,
+  describeVersionContract,
 } from './contract.js';
 
 /**
@@ -62,6 +65,11 @@ if (!url && !useMemoryServer) {
 
   describeDuplicateRace('mongodb', {
     create: () => new MongoDedupeStore(dedupe('dedupe_race')),
+    destroy: () => undefined,
+  });
+
+  describeVersionContract('mongodb', {
+    create: () => new MongoVersionStore(client.db(dbName).collection<VersionDocument>('versions')),
     destroy: () => undefined,
   });
 

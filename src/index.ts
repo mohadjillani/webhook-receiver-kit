@@ -29,3 +29,6 @@ export type {
   ArchiveStore,
   DedupeStore,
 } from './stores/types.js';
+
+export { createOrderingGuard, MemoryVersionStore } from './ordering.js';
+export type { ApplyResult, OrderingGuard, VersionStore } from './ordering.js';

@@ -1,2 +1,6 @@
-export { RedisArchiveStore, RedisDedupeStore } from './stores/redis.js';
-export type { RedisArchiveOptions, RedisStoreOptions } from './stores/redis.js';
+export { RedisArchiveStore, RedisDedupeStore, RedisVersionStore } from './stores/redis.js';
+export type {
+  RedisArchiveOptions,
+  RedisStoreOptions,
+  RedisVersionOptions,
+} from './stores/redis.js';

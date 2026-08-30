@@ -1,4 +1,5 @@
 import type { Redis } from 'ioredis';
+import type { VersionStore } from '../ordering.js';
 import {
   archiveKey,
   DEFAULT_LIST_LIMIT,
@@ -154,4 +155,78 @@ function revive(stored: StoredEvent): ArchivedEvent {
     headers: stored.headers,
     body: Buffer.from(stored.body, 'base64'),
   };
+}
+
+const ADVANCE_SCRIPT = `
+local current = redis.call('GET', KEYS[1])
+if current and tonumber(current) >= tonumber(ARGV[1]) then
+  return {0, current}
+end
+if ARGV[2] ~= '' then
+  redis.call('SET', KEYS[1], ARGV[1], 'PX', ARGV[2])
+else
+  redis.call('SET', KEYS[1], ARGV[1])
+end
+return {1, current or false}
+`;
+
+const ROLLBACK_SCRIPT = `
+local current = redis.call('GET', KEYS[1])
+if current ~= ARGV[1] then
+  return 0
+end
+if ARGV[2] == '' then
+  redis.call('DEL', KEYS[1])
+else
+  redis.call('SET', KEYS[1], ARGV[2])
+end
+return 1
+`;
+
+export interface RedisVersionOptions extends RedisStoreOptions {
+  /** Forget an aggregate's version after this long without updates. Default: keep forever. */
+  ttlMs?: number;
+}
+
+/** Per-aggregate version in a plain key, advanced by a compare-and-set script. */
+export class RedisVersionStore implements VersionStore {
+  private readonly prefix: string;
+  private readonly ttl: string;
+
+  constructor(
+    private readonly redis: Redis,
+    options: RedisVersionOptions = {},
+  ) {
+    this.prefix = `${options.prefix ?? DEFAULT_PREFIX}version:`;
+    this.ttl = options.ttlMs === undefined ? '' : String(Math.max(1, Math.ceil(options.ttlMs)));
+  }
+
+  async advance(
+    aggregate: string,
+    version: number,
+  ): Promise<{ applied: boolean; previous: number | undefined }> {
+    const [applied, previous] = (await this.redis.eval(
+      ADVANCE_SCRIPT,
+      1,
+      this.prefix + aggregate,
+      String(version),
+      this.ttl,
+    )) as [number, string | null];
+    return { applied: applied === 1, previous: previous === null ? undefined : Number(previous) };
+  }
+
+  async rollback(aggregate: string, version: number, previous: number | undefined): Promise<void> {
+    await this.redis.eval(
+      ROLLBACK_SCRIPT,
+      1,
+      this.prefix + aggregate,
+      String(version),
+      previous === undefined ? '' : String(previous),
+    );
+  }
+
+  async get(aggregate: string): Promise<number | undefined> {
+    const value = await this.redis.get(this.prefix + aggregate);
+    return value === null ? undefined : Number(value);
+  }
 }

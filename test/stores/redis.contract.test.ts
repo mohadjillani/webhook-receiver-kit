@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { Redis } from 'ioredis';
 import { afterAll, describe, expect, it } from 'vitest';
-import { RedisArchiveStore, RedisDedupeStore } from '../../src/stores/redis.js';
+import { RedisArchiveStore, RedisDedupeStore, RedisVersionStore } from '../../src/stores/redis.js';
 import {
   describeArchiveContract,
   describeDedupeContract,
   describeDuplicateRace,
+  describeVersionContract,
 } from './contract.js';
 
 /**
@@ -51,6 +52,11 @@ if (!url) {
 
   describeDuplicateRace('redis', {
     create: async () => new RedisDedupeStore(await connect(), { prefix }),
+    destroy: () => undefined,
+  });
+
+  describeVersionContract('redis', {
+    create: async () => new RedisVersionStore(await connect(), { prefix }),
     destroy: () => undefined,
   });
 

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createReceiver } from '../../src/core/receiver.js';
+import type { VersionStore } from '../../src/ordering.js';
 import { hmac } from '../../src/providers/hmac.js';
 import type { ArchivedEvent, ArchiveStore, DedupeStore } from '../../src/stores/types.js';
 
@@ -193,6 +194,58 @@ export function describeDuplicateRace(name: string, options: ContractOptions<Ded
       expect(statuses.filter((s) => s === 'accepted')).toHaveLength(1);
       expect(statuses.filter((s) => s === 'duplicate')).toHaveLength(BURST - 1);
       expect(enqueue).toHaveBeenCalledTimes(1);
+    });
+  });
+}
+
+export function describeVersionContract(
+  name: string,
+  options: ContractOptions<VersionStore>,
+): void {
+  describe(`version store contract: ${name}`, () => {
+    let store: VersionStore;
+    const aggregate = () => `agg:${randomUUID()}`;
+
+    beforeAll(async () => {
+      store = await options.create();
+    });
+    afterAll(async () => {
+      if (options.destroy) await options.destroy(store);
+      else await store.close?.();
+    });
+
+    it('advances only forward and reports the previous version', async () => {
+      const a = aggregate();
+      expect(await store.get(a)).toBeUndefined();
+      expect(await store.advance(a, 10)).toEqual({ applied: true, previous: undefined });
+      expect(await store.advance(a, 20)).toEqual({ applied: true, previous: 10 });
+      expect(await store.advance(a, 15)).toEqual({ applied: false, previous: 20 });
+      expect(await store.advance(a, 20)).toEqual({ applied: false, previous: 20 });
+      expect(await store.get(a)).toBe(20);
+    });
+
+    it('rolls back only when the version is still the one that failed', async () => {
+      const a = aggregate();
+      await store.advance(a, 1);
+      await store.advance(a, 2);
+      await store.rollback(a, 2, 1);
+      expect(await store.get(a)).toBe(1);
+      await store.rollback(a, 2, 0);
+      expect(await store.get(a)).toBe(1);
+      await store.rollback(a, 1, undefined);
+      expect(await store.get(a)).toBeUndefined();
+    });
+
+    it(`settles on the highest of ${String(BURST)} concurrent versions`, async () => {
+      const a = aggregate();
+      const versions = Array.from({ length: BURST }, (_, i) => i + 1).sort(
+        () => Math.random() - 0.5,
+      );
+      const results = await Promise.all(versions.map((v) => store.advance(a, v)));
+      expect(await store.get(a)).toBe(BURST);
+      const applied = results.filter((r) => r.applied);
+      expect(applied.length).toBeGreaterThanOrEqual(1);
+      expect(results[versions.indexOf(BURST)]?.applied).toBe(true);
     });
   });
 }

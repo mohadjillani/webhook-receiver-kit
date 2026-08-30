@@ -1,4 +1,5 @@
 import type { Binary, Collection } from 'mongodb';
+import type { VersionStore } from '../ordering.js';
 import {
   archiveKey,
   DEFAULT_LIST_LIMIT,
@@ -162,4 +163,45 @@ function revive(doc: ArchiveDocument): ArchivedEvent {
     headers: doc.headers,
     body,
   };
+}
+
+export interface VersionDocument {
+  _id: string;
+  version: number;
+}
+
+/** Per-aggregate version advanced by a conditional upsert; a live newer version collides on `_id`. */
+export class MongoVersionStore implements VersionStore {
+  constructor(private readonly collection: Collection<VersionDocument>) {}
+
+  async advance(
+    aggregate: string,
+    version: number,
+  ): Promise<{ applied: boolean; previous: number | undefined }> {
+    try {
+      const before = await this.collection.findOneAndUpdate(
+        { _id: aggregate, version: { $lt: version } },
+        { $set: { version } },
+        { upsert: true, returnDocument: 'before' },
+      );
+      return { applied: true, previous: before?.version };
+    } catch (error) {
+      if (!isDuplicateKey(error)) throw error;
+      const current = await this.collection.findOne({ _id: aggregate });
+      return { applied: false, previous: current?.version };
+    }
+  }
+
+  async rollback(aggregate: string, version: number, previous: number | undefined): Promise<void> {
+    if (previous === undefined) {
+      await this.collection.deleteOne({ _id: aggregate, version });
+    } else {
+      await this.collection.updateOne({ _id: aggregate, version }, { $set: { version: previous } });
+    }
+  }
+
+  async get(aggregate: string): Promise<number | undefined> {
+    const doc = await this.collection.findOne({ _id: aggregate });
+    return doc?.version;
+  }
 }
